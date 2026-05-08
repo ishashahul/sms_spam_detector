@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Toaster, toast } from 'react-hot-toast'
 import { Moon, Sun, Code, Sparkles } from 'lucide-react'
 import Hero from './components/Hero'
@@ -25,30 +25,30 @@ function App() {
     }
   }, [darkMode])
 
-  const fetchHistory = async () => {
+  const fetchHistory = useCallback(async () => {
     try {
       const res = await axios.get(`${API_BASE}/history`)
       setHistory(res.data.history)
     } catch (err) {
       console.error("Failed to fetch history:", err)
     }
-  }
+  }, [])
 
-  const fetchMetrics = async () => {
+  const fetchMetrics = useCallback(async () => {
     try {
       const res = await axios.get(`${API_BASE}/metrics`)
       setMetrics(res.data.metrics)
     } catch (err) {
       console.error("Failed to fetch metrics:", err)
     }
-  }
+  }, [])
 
   useEffect(() => {
     fetchHistory()
     fetchMetrics()
   }, [])
 
-  const handlePredict = async (text) => {
+  const handlePredict = useCallback(async (text) => {
     if (!text.trim()) {
       setPredictionData(null)
       return
@@ -73,11 +73,11 @@ function App() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [fetchHistory])
 
-  const handleClear = () => {
+  const handleClear = useCallback(() => {
     setPredictionData(null)
-  }
+  }, [])
 
   return (
     <div className="min-h-screen bg-gradient-mesh text-foreground transition-colors duration-500 relative overflow-hidden font-sans">
